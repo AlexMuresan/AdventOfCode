@@ -18,7 +18,7 @@ def istree(item: str) -> bool:
 
 def count_squares(file_path:str):
     print(file_path)
-    printer = True
+    printer = False
     tree_map = load_map(file_path)
 
     map_w, map_h = len(tree_map[0]), len(tree_map)
@@ -64,22 +64,39 @@ def count_squares(file_path:str):
                             and istree(l_right_corner)
                         ):
                             square_counter += 1
-                            # if printer:
-                            #     print("Found Tree")
-                            #     print(f"Spacing: {spacing}")
-                            #     print(
-                            #         f"\t{(i, j)}{(i, j+spacing)}"
-                            #         f"\n\t{(i+spacing, j)}{(i+spacing, j+spacing)}"
-                            #     )
-                            #     print(
-                            #         f"\t{u_left_corner}{u_right_corner}"
-                            #         f"\n\t{l_left_corner}{l_right_corner}"
-                            #     )
+                            if printer:
+                                print("Found Regular Tree")
+                                print(f"Spacing: {spacing}")
+                                print(
+                                    f"\t{(i, j)}{(i, j+spacing)}"
+                                    f"\n\t{(i+spacing, j)}{(i+spacing, j+spacing)}"
+                                )
+                                print(
+                                    f"\t{u_left_corner}{u_right_corner}"
+                                    f"\n\t{l_left_corner}{l_right_corner}"
+                                )
 
     whacky_spacings = []
     for i in range(1, map_w):
         for j in range(1, map_w):
             whacky_spacings.append((i, j))
+
+    # (0, 1) (1, 4) | (0, 1) (i+1, j+3)
+    # (3, 0) (4, 3) | (i+3, j-1) (i+(3+1), j-(1-3))
+
+    # Spacing (2, 2)
+    # (0, 2) (2, 4) | (0, 2) (i+2, j+2) 
+    # (2, 0) (4, 2) | (i+2, j-2) (i+2+2, j-(2-2))
+
+    # Spacing (4, 2)
+    # (0, 4) (4, 6) | (0, 4) (i+4, j+2)
+    # (2, 0) (6, 2) | (i+2, j-4) (i+2+4, j-(4-2))
+
+    # Spacing (1, 2)
+    # (0, 2) (1, 4) | (0, 2) (i+1, j+2)
+    # (2, 1) (3, 3) | (i+2, j-1) (i+(2+1), j-(2-1))
+
+
 
     for spacing_a, spacing_b in whacky_spacings:
         for i in range(map_w):
@@ -89,23 +106,29 @@ def count_squares(file_path:str):
                 elif tree_map[i][j] == "#":
                         # Whacky squares
                         
-                        if i+spacing_a < map_w and j+spacing_b < map_h:
+                        if (
+                            i+(spacing_a+spacing_b) < map_w 
+                            and i+spacing_a < map_w
+                            and i+ spacing_b < map_w
+                            and j+ spacing_b < map_h
+                            and (j-spacing_a) >= 0
+                            and j-(spacing_a-spacing_b) >= 0
+                            ):
                             corner_1 = tree_map[i][j]
                             corner_2 = tree_map[i+spacing_a][j+spacing_b] 
-                            corner_3 = tree_map[i+spacing_a][j]  
-                            corner_4 = tree_map[i+spacing_a][j+spacing_b]
-
-                            if printer:
-                                print("Checking Tree")
-                                print(f"Spacing: {spacing_a, spacing_b}")
-                                print(
-                                    f"\t{(i, j)}{(i, j+spacing_b)}"
-                                    f"\n\t{(i+spacing_a, j)}{(i+spacing_a, j+spacing_b)}"
-                                )
-                                print(
-                                    f"\t{corner_1}{corner_2}"
-                                    f"\n\t{corner_3}{corner_4}"
-                                )
+                            corner_3 = tree_map[i+spacing_b][j-spacing_a]
+                            corner_4 = tree_map[i+(spacing_a+spacing_b)][j-(spacing_a-spacing_b)]
+                            # if printer:
+                            #     print("Testing Tree")
+                            #     print(f"Spacing: {spacing_a, spacing_b}")
+                            #     print(
+                            #         f"\t{(i, j)}{(i, j+spacing_b)}"
+                            #         f"\n\t{(i+spacing_a, j)}{(i+spacing_a, j+spacing_b)}"
+                            #     )
+                            #     print(
+                            #         f"\t{corner_1}{corner_2}"
+                            #         f"\n\t{corner_3}{corner_4}"
+                            #     )
                         else:
                             continue
 
@@ -117,11 +140,11 @@ def count_squares(file_path:str):
                         ):
                             square_counter += 1
                             if printer:
-                                print("Checking Tree")
+                                print("Found Whacky Tree")
                                 print(f"Spacing: {spacing_a, spacing_b}")
                                 print(
-                                    f"\t{(i, j)}{(i, j+spacing_b)}"
-                                    f"\n\t{(i+spacing_a, j)}{(i+spacing_a, j+spacing_b)}"
+                                    f"\t{(i, j)}{(i+spacing_a, j+spacing_b)}"
+                                    f"\n\t{(i+spacing_b, j-spacing_a)}{i+(spacing_a+spacing_b),j-(spacing_a-spacing_b)}"
                                 )
                                 print(
                                     f"\t{corner_1}{corner_2}"
