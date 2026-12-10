@@ -14,8 +14,7 @@ def load_instructions(buttons: str) -> list[str]:
     instructions = [inst.replace('[', '').replace(']', '') for inst in pattern.findall(buttons)]
     return instructions
 
-def calculate_result(sequence: tuple[str, ...]) -> int:
-    start = 0
+def calculate_result(sequence: list[str], start: int = 0) -> int:
     for instruction in sequence:
         if instruction.isdigit():
             if start == 0:
@@ -31,6 +30,7 @@ def calculate_result(sequence: tuple[str, ...]) -> int:
         elif "/" in instruction:
             start = start // int(instruction.replace("/", ""))
         elif "*" in instruction:
+            # print(instruction)
             if start * int(instruction.replace("*", "")) > 9999:
                 # print(start * int(instruction.replace("*", "")))
                 continue
@@ -55,9 +55,7 @@ def calculate_result(sequence: tuple[str, ...]) -> int:
     return start
 
 def find_highest_number(instructions: list[str]):
-    # sequences = list(itertools.combinations(instructions, 3))
-    # sequences_three = list(itertools.product(instructions, repeat=3))
-    sequences_combos = [list(itertools.product(instructions, repeat=i)) for i in range(1, 7)]
+    sequences_combos = [list(itertools.product(instructions, repeat=i)) for i in range(1, 4)]
     sequences_dict = {(): 0}
 
     for idx, sequences in enumerate(sequences_combos):
@@ -71,13 +69,44 @@ def find_highest_number(instructions: list[str]):
 
     return sequences_dict
 
+def find_all_reachable_numbers(
+        instructions: list[str], 
+        sequences: dict[(str), int] = {'': 0},
+        results_history = {None}):
+
+    new_sequences = {}
+    
+    for sequence in sequences:
+        for instruction in instructions:
+            new_sequence = [*sequence, instruction]
+            result = calculate_result(new_sequence)
+            if result > 0 and result <= 9999 and result not in results_history:
+                new_sequences[tuple(new_sequence)] = result
+                results_history.add(result)
+
+    if len(new_sequences) == 0:
+        return sequences, results_history
+
+    later_sequences, results_history = find_all_reachable_numbers(
+        instructions, new_sequences, results_history)
+
+    return {**sequences, **later_sequences}, results_history
+
+def calculate_sum(sequences) -> int:
+    sum = 0
+    for sequence, output in sequences.items():
+        sum += output
+
+    return sum
+            
+
 input_file = sys.argv[1]
 instructions = load_instructions(load_buttons(input_file))
 sorted_sequences = sorted(find_highest_number(instructions).items(), key=lambda x: x[1], reverse=False)
 
-sum = 0
-for sequence, output in sorted_sequences:
-    # print(sequence, "->", output)
-    sum += output
+print(calculate_sum(dict(sorted_sequences)))
 
-print(sum)
+all_reachable_sequences, results_history = find_all_reachable_numbers(instructions=instructions, results_history={0})
+print(all_reachable_sequences)
+print(calculate_sum(all_reachable_sequences))
+print(sum([result if result else 0 for result in results_history]))
